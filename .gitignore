@@ -53,9 +53,6 @@ venv.bak/
 # Pipenv
 Pipfile.lock
 
-# Poetry
-poetry.lock
-
 # PEP 582
 __pypackages__/
 
@@ -70,7 +67,6 @@ celerybeat.pid
 .env
 .env.local
 .env.*.local
-config/*.env
 
 # Spyder
 .spyderproject
@@ -158,10 +154,11 @@ Thumbs.db
 *.swo
 .vscode/
 .idea/
+.claude/
 
 # Project specific
-modules/*/
-!modules/.gitkeep
+modules/.loaded/*       # Dynamically loaded modules (don't commit)
+!modules/.loaded/.gitkeep  # Keep directory structure
 alembic/versions/*.py
 !alembic/versions/.gitkeep
 

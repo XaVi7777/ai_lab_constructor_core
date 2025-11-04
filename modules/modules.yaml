@@ -1,0 +1,30 @@
+# Modules configuration
+# Each module can be loaded from a Git repository or local path
+
+modules:
+  # Example: Auth module from Git repository
+  - name: auth
+    repository: "https://github.com/your-org/ai-lab-auth.git"
+    branch: "main"
+    version: "1.0.0"
+    enabled: true
+
+  # Example: AI Chat module from Git repository
+  - name: ai_chat
+    repository: "https://github.com/your-org/ai-lab-ai-chat.git"
+    branch: "main"
+    version: "1.0.0"
+    enabled: true
+
+  # Example: Users module from local path (for development)
+  # - name: users
+  #   local_path: "../ai-lab-users"
+  #   version: "1.0.0"
+  #   enabled: true
+
+  # Example: Disabled module
+  # - name: billing
+  #   repository: "https://github.com/your-org/ai-lab-billing.git"
+  #   branch: "main"
+  #   version: "1.0.0"
+  #   enabled: false

@@ -1,65 +1,49 @@
 [tool.poetry]
 name = "ai-lab-constructor-core"
-version = "0.1.0"
-description = "Python Core Framework for AI SDK with modular architecture"
-authors = ["AI Lab <info@ailab.com>"]
+version = "1.0.0"
+description = "AI Lab Constructor Core - Modular backend with dynamic module loading"
+authors = ["Your Name <your.email@example.com>"]
 readme = "README.md"
-packages = [{include = "domain"}, {include = "application"}, {include = "infrastructure"}, {include = "interfaces"}, {include = "core"}, {include = "modules"}]
+packages = [{include = "core"}, {include = "shared"}]
 
 [tool.poetry.dependencies]
-python = "^3.11,<3.14"
-# Web framework
-fastapi = "^0.109.0"
-uvicorn = {extras = ["standard"], version = "^0.27.0"}
-# Configuration management
+python = "^3.11"
+fastapi = "^0.104.0"
+uvicorn = {extras = ["standard"], version = "^0.24.0"}
+sqlalchemy = {extras = ["asyncio"], version = "^2.0.23"}
+asyncpg = "^0.29.0"
+alembic = "^1.12.1"
 pydantic = "^2.5.0"
 pydantic-settings = "^2.1.0"
-# Database
-sqlalchemy = "^2.0.25"
-alembic = "^1.13.1"
-asyncpg = "^0.30.0"
-# Redis
-redis = "^5.0.1"
-aioredis = "^2.0.1"
-# Logging
+python-jose = {extras = ["cryptography"], version = "^3.3.0"}
+passlib = {extras = ["bcrypt"], version = "^1.7.4"}
+redis = {extras = ["hiredis"], version = "^5.0.1"}
 loguru = "^0.7.2"
-# AI SDK clients
-openai = "^1.10.0"
-anthropic = "^0.18.0"
-# Utilities
 python-multipart = "^0.0.6"
-python-dotenv = "^1.0.0"
+httpx = "^0.25.1"
 pyyaml = "^6.0.1"
-httpx = "^0.26.0"
-# Async utilities
-aiofiles = "^23.2.1"
-tenacity = "^8.2.3"
 
 [tool.poetry.group.dev.dependencies]
-# Testing
-pytest = "^7.4.4"
-pytest-asyncio = "^0.23.3"
+pytest = "^7.4.3"
+pytest-asyncio = "^0.21.1"
 pytest-cov = "^4.1.0"
-# Code quality
-ruff = "^0.1.14"
-mypy = "^1.8.0"
-black = "^24.1.1"
-# Pre-commit
-pre-commit = "^3.6.0"
-# Type stubs
-types-pyyaml = "^6.0.12.12"
-types-redis = "^4.6.0.11"
+ruff = "^0.1.6"
+mypy = "^1.7.1"
+pre-commit = "^3.5.0"
 
 [tool.poetry.scripts]
-ai-lab = "main:cli"
+start = "uvicorn main:app --reload"
 
 [build-system]
 requires = ["poetry-core"]
 build-backend = "poetry.core.masonry.api"
 
+# Ruff configuration
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+
+[tool.ruff.lint]
 select = [
     "E",   # pycodestyle errors
     "W",   # pycodestyle warnings
@@ -70,52 +54,61 @@ select = [
     "UP",  # pyupgrade
 ]
 ignore = [
-    "E501",  # line too long, handled by black
+    "E501",  # line too long (handled by formatter)
     "B008",  # do not perform function calls in argument defaults
 ]
 
-[tool.ruff.per-file-ignores]
-"__init__.py" = ["F401"]
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]  # unused imports in __init__.py
 
-[tool.black]
-line-length = 100
-target-version = ['py311']
-include = '\.pyi?$'
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
 
+# Mypy configuration
 [tool.mypy]
 python_version = "3.11"
-strict = true
 warn_return_any = true
 warn_unused_configs = true
-disallow_untyped_defs = true
-disallow_any_generics = true
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
 check_untyped_defs = true
 no_implicit_optional = true
 warn_redundant_casts = true
 warn_unused_ignores = true
 warn_no_return = true
-follow_imports = "normal"
-ignore_missing_imports = true
+warn_unreachable = true
+strict_equality = true
 
 [[tool.mypy.overrides]]
-module = "tests.*"
-disallow_untyped_defs = false
+module = [
+    "passlib.*",
+    "jose.*",
+    "redis.*",
+]
+ignore_missing_imports = true
 
+# Pytest configuration
 [tool.pytest.ini_options]
-minversion = "7.0"
-addopts = "-ra -q --strict-markers --cov=. --cov-report=term-missing --cov-report=html"
-testpaths = ["tests"]
 asyncio_mode = "auto"
-python_files = ["test_*.py"]
-python_classes = ["Test*"]
-python_functions = ["test_*"]
+testpaths = ["tests"]
+python_files = "test_*.py"
+python_functions = "test_*"
+addopts = [
+    "--strict-markers",
+    "--strict-config",
+    "--cov=core",
+    "--cov=shared",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+]
 
+# Coverage configuration
 [tool.coverage.run]
-source = ["domain", "application", "infrastructure", "interfaces", "core"]
+source = ["core", "shared"]
 omit = [
     "*/tests/*",
     "*/migrations/*",
-    "*/__init__.py",
 ]
 
 [tool.coverage.report]

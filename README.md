@@ -1,82 +1,36 @@
 # AI Lab Constructor Core
 
-Python Core Framework for AI SDK with modular hexagonal architecture. A production-ready platform for managing multiple AI SDK adapters with dynamic module loading, event-driven architecture, and RESTful API.
+Modern, scalable Python backend with **dynamic module loading** from Git repositories.
 
 ## Features
 
-- **Hexagonal Architecture**: Clean separation of concerns with domain, application, infrastructure, and interface layers
-- **Dynamic Module Loading**: Load AI SDK modules from Git repositories or local directories
-- **Event-Driven**: Asynchronous event bus using Redis Streams for inter-service communication
-- **Multiple AI SDKs**: Support for OpenAI, Anthropic, and custom AI providers
-- **RESTful API**: FastAPI-based REST API with automatic OpenAPI documentation
-- **Database Integration**: PostgreSQL with SQLAlchemy 2.0+ and async support
-- **Caching**: Redis-based caching for fast data access
-- **Production Ready**: Docker support, migrations, logging, health checks, and monitoring
-- **Type Safe**: Comprehensive type hints throughout the codebase
-- **Well Tested**: Pytest-based test suite with async support
+- 🚀 **FastAPI** - Modern, async web framework
+- 🔌 **Dynamic Module Loading** - Load modules from Git repositories or local paths
+- 🗄️ **PostgreSQL + SQLAlchemy** - Async ORM with type safety
+- ⚡ **Redis** - Caching and pub/sub event bus
+- 🔐 **JWT Authentication** - Secure token-based auth
+- 🐳 **Docker** - Ready for containerization
+- 📝 **Auto-generated API Docs** - OpenAPI/Swagger
+- ✅ **Type-safe** - Full type hints with mypy
+- 🧪 **Testing** - pytest with async support
 
 ## Architecture
 
 ```
-┌──────────────────────┐
-│   Web / CLI / Bot UI │
-└──────────┬───────────┘
-           │
-    HTTP/WebSocket
-           │
-┌──────────┴──────────────┐
-│     Core API Layer       │
-│  (FastAPI + DI)          │
-└──────────┬──────────────┘
-           │
-  ┌────────┴────────┐
-  │                 │
-┌─▼────────┐  ┌────▼─────┐
-│  Module  │  │  Event   │
-│ Manager  │  │   Bus    │
-└─┬────────┘  └────┬─────┘
-  │                │
-┌─▼────────────────▼──┐
-│  AI SDK Adapters    │
-│ (OpenAI, Anthropic) │
-└─────────────────────┘
-```
-
-## Project Structure
-
-```
-ai_lab_constructor_core/
-├── domain/                 # Domain entities and business logic
-│   ├── entities/          # Business entities (Conversation, Message, Module)
-│   ├── services/          # Domain services (AI Service protocol)
-│   └── value_objects/     # Value objects (AIRequest, AIResponse)
-│
-├── application/           # Use cases and orchestrators
-│   ├── chat_orchestrator.py    # Chat conversation management
-│   ├── module_manager.py       # Module lifecycle management
-│   └── ai_router.py            # Smart AI request routing
-│
-├── infrastructure/        # External service implementations
-│   ├── storage/          # Database and cache implementations
-│   ├── sdk_adapters/     # AI SDK adapter implementations
-│   └── event_bus/        # Event bus implementation
-│
-├── interfaces/           # External interfaces
-│   ├── rest/            # FastAPI REST API
-│   ├── cli/             # Command-line interface
-│   └── bots/            # Bot adapters (Telegram, Discord)
-│
-├── core/                # Core system components
-│   ├── settings.py      # Configuration management
-│   ├── registry.py      # SDK registry
-│   ├── loader.py        # Dynamic module loader
-│   └── events.py        # Event bus
-│
-├── modules/             # Dynamically loaded AI SDK modules
-├── config/              # Environment configurations
-├── alembic/             # Database migrations
-├── tests/               # Test suite
-└── main.py              # Application entry point
+┌─────────────────────────────────────────┐
+│        AI Lab Constructor Core          │
+│                                         │
+│  Dynamically loads modules from:        │
+│  • Git repositories                     │
+│  • Local paths                          │
+│                                         │
+│  ┌───────────┐  ┌───────────┐          │
+│  │  Module:  │  │  Module:  │          │
+│  │   Auth    │  │  AI Chat  │ ...      │
+│  └───────────┘  └───────────┘          │
+└─────────────────────────────────────────┘
+         │                │
+    PostgreSQL         Redis
 ```
 
 ## Quick Start
@@ -84,326 +38,389 @@ ai_lab_constructor_core/
 ### Prerequisites
 
 - Python 3.11+
-- Docker and Docker Compose
-- Poetry (for dependency management)
+- Poetry
+- Docker & Docker Compose (optional)
+- Git
 
-### Option 1: Docker Compose (Recommended)
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd ai_lab_constructor_core
-   ```
-
-2. **Configure environment**
-   ```bash
-   cp config/dev.env .env
-   # Edit .env and add your API keys
-   ```
-
-3. **Start services**
-   ```bash
-   docker-compose up -d
-   ```
-
-4. **Access the API**
-   - API: http://localhost:8000
-   - Documentation: http://localhost:8000/docs
-   - ReDoc: http://localhost:8000/redoc
-
-### Option 2: Local Development
-
-1. **Install dependencies**
-   ```bash
-   poetry install
-   ```
-
-2. **Start PostgreSQL and Redis**
-   ```bash
-   docker-compose up -d postgres redis
-   ```
-
-3. **Configure environment**
-   ```bash
-   cp config/dev.env .env
-   # Edit .env with your configuration
-   ```
-
-4. **Run database migrations**
-   ```bash
-   poetry run alembic upgrade head
-   ```
-
-5. **Start application**
-   ```bash
-   poetry run python main.py
-   ```
-
-## Configuration
-
-### Environment Variables
-
-Key configuration options (see `config/dev.env` for full list):
+### 1. Clone and Setup
 
 ```bash
-# Application
-APP_ENV=development
-APP_DEBUG=true
-APP_LOG_LEVEL=INFO
-APP_PORT=8000
+git clone <your-repo-url>
+cd ai_lab_constructor_core
 
-# Database
-POSTGRES_HOST=localhost
-POSTGRES_PORT=5432
-POSTGRES_USER=ailab
-POSTGRES_PASSWORD=ailab_password
-POSTGRES_DB=ailab_db
+# Copy environment file
+cp .env.example .env
 
-# Redis
-REDIS_HOST=localhost
-REDIS_PORT=6379
-REDIS_PASSWORD=redis_password
-
-# AI SDK API Keys
-OPENAI_API_KEY=sk-your-key-here
-
-# Module Configuration
-MODULE_STORAGE_PATH=./modules
-MODULE_AUTO_LOAD=true
+# Edit .env with your settings
+# Important: Change SECRET_KEY in production!
 ```
 
-### Module Configuration
+### 2. Install Dependencies
 
-Configure AI SDK modules in `modules/modules.yaml`:
+```bash
+# Install with Poetry
+make install
+
+# Or manually
+poetry install
+```
+
+### 3. Start Services (Docker)
+
+```bash
+# Start PostgreSQL and Redis
+make docker-up
+
+# Check logs
+make docker-logs
+```
+
+### 4. Run Migrations
+
+```bash
+make migrate
+```
+
+### 5. Start Application
+
+```bash
+# Development mode (with auto-reload)
+make dev
+
+# Or
+poetry run uvicorn main:app --reload
+```
+
+Visit:
+- API Docs: http://localhost:8000/docs
+- Health Check: http://localhost:8000/health
+
+## Module System
+
+### How It Works
+
+Modules are loaded dynamically from Git repositories or local paths based on `modules/modules.yaml` configuration:
 
 ```yaml
 modules:
-  - name: openai
+  - name: auth
+    repository: "https://github.com/your-org/ai-lab-auth.git"
+    branch: "main"
     version: "1.0.0"
-    entrypoint: "sdk:OpenAIAdapter"
-    capabilities:
-      - text_generation
-      - chat
-      - embeddings
+    enabled: true
+
+  - name: ai_chat
+    local_path: "../ai-lab-ai-chat"  # Local development
+    version: "1.0.0"
     enabled: true
 ```
 
-## API Endpoints
+### Creating a Module
 
-### Health Check
-```bash
-GET /health
+See [Module Template Documentation](docs/module_template/README.md) for detailed guide.
+
+**Minimal module structure:**
+
+```
+your-module/
+├── router.py          # FastAPI router (required!)
+├── models.py          # SQLAlchemy models (optional)
+├── schemas.py         # Pydantic schemas (optional)
+└── service.py         # Business logic (optional)
 ```
 
-### Chat
-```bash
-POST /chat
-{
-  "message": "Hello, AI!",
-  "sdk_name": "openai",
-  "temperature": 0.7,
-  "max_tokens": 1000
-}
+**Example `router.py`:**
+
+```python
+from fastapi import APIRouter
+
+router = APIRouter()  # Required!
+
+@router.get("/")
+async def hello():
+    return {"message": "Hello from module!"}
 ```
 
-### Module Management
-```bash
-GET /modules              # List all modules
-GET /modules/{name}       # Get module info
-POST /modules/{name}/health  # Check module health
-```
+### Loading Modules
 
-## Development
+1. Add module to `modules/modules.yaml`
+2. Restart application
+3. Module routes will be available at `/api/v1/{module_name}/`
 
-### Running Tests
+## Development Commands
 
 ```bash
-# Run all tests
-poetry run pytest
+# Setup project (first time)
+make setup
 
-# Run with coverage
-poetry run pytest --cov
+# Run development server
+make dev
 
-# Run specific test file
-poetry run pytest tests/unit/test_registry.py
-```
+# Run tests
+make test
 
-### Code Quality
-
-```bash
 # Format code
-poetry run black .
+make format
 
-# Lint
-poetry run ruff check .
+# Lint code
+make lint
 
-# Type check
-poetry run mypy .
+# Create database migration
+make migration
 
-# Pre-commit hooks
-poetry run pre-commit install
-poetry run pre-commit run --all-files
+# Apply migrations
+make migrate
+
+# Docker commands
+make docker-up       # Start services
+make docker-down     # Stop services
+make docker-logs     # View logs
+make docker-build    # Rebuild images
 ```
 
-### Database Migrations
+## Project Structure
+
+```
+ai_lab_constructor_core/
+├── core/                      # Core infrastructure
+│   ├── app.py                # FastAPI app factory
+│   ├── config.py             # Settings
+│   ├── database.py           # Database setup
+│   ├── loader.py             # Module loader
+│   ├── registry.py           # Module registry
+│   ├── events.py             # Event bus
+│   ├── security.py           # Auth utilities
+│   └── ...
+├── modules/
+│   ├── .loaded/              # Loaded modules (git-ignored)
+│   └── modules.yaml          # Module configuration
+├── shared/                    # Shared utilities
+├── alembic/                   # Database migrations
+├── tests/                     # Tests
+├── docs/                      # Documentation
+├── config/                    # Environment configs
+│   ├── dev.env               # Development
+│   └── prod.env              # Production
+├── docker-compose.yml
+├── Dockerfile
+├── pyproject.toml
+├── main.py
+└── README.md
+```
+
+## Environment Configuration
+
+### Development
+
+Use `config/dev.env` for local development:
+
+```bash
+# Use dev configuration
+cp config/dev.env .env
+make docker-up
+make dev
+```
+
+### Production
+
+Use `config/prod.env` for production:
+
+1. Copy prod.env: `cp config/prod.env .env`
+2. **Change SECRET_KEY** to a secure random string (min 32 chars)
+3. Update DATABASE_URL with production database
+4. Update REDIS_URL with production Redis
+5. Set DEBUG=false
+6. Configure CORS_ORIGINS with your frontend URLs
+
+```bash
+# Generate secure secret key
+python -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
+## API Documentation
+
+When running in DEBUG mode, interactive API documentation is available:
+
+- **Swagger UI**: http://localhost:8000/docs
+- **ReDoc**: http://localhost:8000/redoc
+
+## Database Migrations
 
 ```bash
 # Create new migration
-poetry run alembic revision --autogenerate -m "description"
+make migration
+# Enter migration message when prompted
+
+# Or with direct command
+poetry run alembic revision --autogenerate -m "Add users table"
 
 # Apply migrations
-poetry run alembic upgrade head
+make migrate
 
-# Rollback
+# Rollback one migration
 poetry run alembic downgrade -1
 ```
 
-## Creating Custom SDK Adapters
+## Testing
 
-To create a custom AI SDK adapter:
+```bash
+# Run all tests with coverage
+make test
 
-1. **Implement the adapter interface**
+# Run specific test file
+poetry run pytest tests/unit/test_config.py -v
 
-```python
-from typing import List
-from domain.value_objects.ai_request import AIRequest, AIResponse
-
-class CustomAdapter:
-    def __init__(self, name: str, version: str, capabilities: List[str]):
-        self.name = name
-        self.version = version
-        self.capabilities = capabilities
-
-    async def initialize(self) -> None:
-        """Initialize the SDK"""
-        pass
-
-    async def shutdown(self) -> None:
-        """Cleanup resources"""
-        pass
-
-    async def health_check(self) -> bool:
-        """Check if SDK is accessible"""
-        return True
-
-    async def generate(self, request: AIRequest) -> AIResponse:
-        """Generate AI response"""
-        # Your implementation here
-        pass
+# Run without coverage (faster)
+make test-fast
 ```
 
-2. **Register in modules.yaml**
+## Module Development Workflow
 
-```yaml
-modules:
-  - name: custom_sdk
-    version: "1.0.0"
-    entrypoint: "adapter:CustomAdapter"
-    repository: "https://github.com/your-org/custom-sdk.git"
-    capabilities:
-      - text_generation
-    enabled: true
+### Scenario 1: Create New Module Repository
+
+```bash
+# 1. Create new repository
+mkdir ai-lab-mymodule
+cd ai-lab-mymodule
+git init
+
+# 2. Create router.py
+cat > router.py << 'EOF'
+from fastapi import APIRouter
+
+router = APIRouter()
+
+@router.get("/")
+async def root():
+    return {"module": "mymodule", "status": "working"}
+EOF
+
+# 3. Commit and push
+git add .
+git commit -m "Initial commit"
+git remote add origin https://github.com/you/ai-lab-mymodule.git
+git push -u origin main
+
+# 4. Add to core's modules.yaml
+# modules:
+#   - name: mymodule
+#     repository: "https://github.com/you/ai-lab-mymodule.git"
+#     branch: "main"
+#     version: "1.0.0"
+#     enabled: true
+
+# 5. Restart core application
+```
+
+### Scenario 2: Local Development
+
+```bash
+# 1. Clone module for development
+cd ..
+git clone https://github.com/you/ai-lab-mymodule.git
+
+# 2. Update modules.yaml to use local path
+# modules:
+#   - name: mymodule
+#     local_path: "../ai-lab-mymodule"
+#     version: "1.0.0"
+#     enabled: true
+
+# 3. Make changes to module
+cd ai-lab-mymodule
+# Edit files...
+
+# 4. Restart core to see changes
+cd ../ai_lab_constructor_core
+make dev
 ```
 
 ## Deployment
 
-### Production Checklist
-
-- [ ] Set `APP_ENV=production` in environment
-- [ ] Use strong `SECRET_KEY`
-- [ ] Enable `API_KEY_ENABLED=true`
-- [ ] Configure proper CORS origins
-- [ ] Set up SSL/TLS certificates
-- [ ] Configure rate limiting
-- [ ] Set up monitoring (Prometheus/Grafana)
-- [ ] Configure backup strategy for PostgreSQL
-- [ ] Review and secure all API keys
-- [ ] Enable logging to external service
-- [ ] Set up health check monitoring
-
 ### Docker Production Build
 
 ```bash
+# Build production image
 docker build -t ai-lab-core:latest .
-docker-compose -f docker-compose.prod.yml up -d
+
+# Run with production config
+docker run -d \
+  --name ai-lab-core \
+  --env-file config/prod.env \
+  -p 8000:8000 \
+  ai-lab-core:latest
 ```
 
-## Monitoring and Logging
+### Docker Compose Production
 
-### Logs
+```yaml
+# docker-compose.prod.yml
+version: '3.9'
+services:
+  app:
+    image: ai-lab-core:latest
+    env_file: config/prod.env
+    depends_on:
+      - postgres
+      - redis
+```
 
-Logs are written to:
-- Console: `stderr` with colored output
-- Files: `logs/ai_lab_YYYY-MM-DD.log` (rotated daily)
+## Security Checklist
 
-### Health Checks
+Before deploying to production:
 
-- Application health: `GET /health`
-- Module health: `POST /modules/{name}/health`
+- [ ] Change SECRET_KEY to secure random string
+- [ ] Set DEBUG=false
+- [ ] Configure proper CORS_ORIGINS
+- [ ] Use strong database passwords
+- [ ] Enable HTTPS/TLS
+- [ ] Review all environment variables
+- [ ] Set up database backups
+- [ ] Enable logging and monitoring
+- [ ] Review module access permissions
 
-## Architecture Principles
+## Troubleshooting
 
-### Hexagonal Architecture (Ports & Adapters)
+### Modules Not Loading
 
-- **Domain Layer**: Pure business logic, no external dependencies
-- **Application Layer**: Use cases and orchestration
-- **Infrastructure Layer**: Implementations of external services
-- **Interface Layer**: APIs, CLI, and other entry points
+1. Check `modules/modules.yaml` syntax
+2. Verify Git repository URL is accessible
+3. Check logs for error messages
+4. Ensure `router` is exported in module's `router.py`
 
-### Dependency Injection
+### Database Connection Errors
 
-All dependencies are injected, making the system highly testable and modular.
+1. Verify DATABASE_URL in `.env`
+2. Check PostgreSQL is running: `docker-compose ps`
+3. Test connection: `psql $DATABASE_URL`
 
-### Event-Driven
+### Redis Connection Errors
 
-Components communicate via events through Redis Streams, enabling loose coupling and scalability.
+1. Verify REDIS_URL in `.env`
+2. Check Redis is running: `docker-compose ps redis`
+3. Test connection: `redis-cli ping`
 
 ## Contributing
 
 1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-### Code Standards
-
-- Follow PEP 8
-- Use type hints everywhere
-- Write docstrings for public APIs
-- Maintain test coverage above 80%
-- Use meaningful commit messages
+2. Create feature branch: `git checkout -b feature-name`
+3. Make changes and add tests
+4. Run tests: `make test`
+5. Format code: `make format`
+6. Commit changes: `git commit -am 'Add feature'`
+7. Push branch: `git push origin feature-name`
+8. Create Pull Request
 
 ## License
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+[Your License Here]
 
 ## Support
 
-For questions and support:
-- Open an issue on GitHub
-- Check documentation: http://localhost:8000/docs
-- Review architecture document: `STACK_AND_ARCITECTURE.md`
+For issues and questions:
+- GitHub Issues: [link]
+- Documentation: [link]
 
-## Roadmap
+---
 
-- [ ] Web UI for module management
-- [ ] Plugin marketplace
-- [ ] Multi-agent orchestration
-- [ ] Telegram/Discord bot integration
-- [ ] Prometheus metrics export
-- [ ] GraphQL API
-- [ ] WebSocket streaming support
-- [ ] Advanced caching strategies
-- [ ] Module versioning system
-
-## Acknowledgments
-
-Built with:
-- FastAPI
-- SQLAlchemy 2.0
-- Pydantic
-- Redis
-- PostgreSQL
-- Docker
-- Poetry
+**Built with ❤️ using FastAPI and modern Python**

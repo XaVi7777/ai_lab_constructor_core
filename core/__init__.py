@@ -1,15 +1,14 @@
-"""Core module for AI Lab Constructor."""
-from core.events import EventBus, Event
-from core.loader import ModuleLoader
-from core.registry import SDKRegistry
-from core.settings import Settings, get_settings, settings
+"""Core infrastructure package."""
+
+from core.config import settings
+from core.database import Base, get_db
+from core.registry import registry
+from core.loader import loader
 
 __all__ = [
-    "EventBus",
-    "Event",
-    "ModuleLoader",
-    "SDKRegistry",
-    "Settings",
-    "get_settings",
     "settings",
+    "Base",
+    "get_db",
+    "registry",
+    "loader",
 ]

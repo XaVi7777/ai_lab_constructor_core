@@ -6,71 +6,51 @@ services:
     image: postgres:15-alpine
     container_name: ai_lab_postgres
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-ailab}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ailab_password}
-      POSTGRES_DB: ${POSTGRES_DB:-ailab_db}
-      PGDATA: /var/lib/postgresql/data/pgdata
+      POSTGRES_DB: ai_lab_dev
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "${POSTGRES_PORT:-5432}:5432"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ailab}"]
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 10s
       timeout: 5s
       retries: 5
     networks:
       - ai_lab_network
 
-  # Redis Cache and Event Bus
+  # Redis Cache & Queue
   redis:
     image: redis:7-alpine
     container_name: ai_lab_redis
-    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_password}
+    ports:
+      - "6379:6379"
     volumes:
       - redis_data:/data
-    ports:
-      - "${REDIS_PORT:-6379}:6379"
     healthcheck:
-      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      test: ["CMD", "redis-cli", "ping"]
       interval: 10s
-      timeout: 5s
+      timeout: 3s
       retries: 5
     networks:
       - ai_lab_network
 
-  # Main Application
+  # Core Application
   app:
     build:
       context: .
       dockerfile: Dockerfile
-      target: production
-    container_name: ai_lab_app
-    environment:
-      # Application
-      APP_ENV: ${APP_ENV:-development}
-      APP_DEBUG: ${APP_DEBUG:-true}
-      APP_LOG_LEVEL: ${APP_LOG_LEVEL:-INFO}
-
-      # Database
-      POSTGRES_HOST: postgres
-      POSTGRES_PORT: 5432
-      POSTGRES_USER: ${POSTGRES_USER:-ailab}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ailab_password}
-      POSTGRES_DB: ${POSTGRES_DB:-ailab_db}
-
-      # Redis
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_password}
-
-      # AI SDKs (add your API keys)
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
-    volumes:
-      - ./modules:/app/modules
-      - ./logs:/app/logs
+    container_name: ai_lab_core
+    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
     ports:
-      - "${APP_PORT:-8000}:8000"
+      - "8000:8000"
+    env_file:
+      - config/dev.env
+    volumes:
+      - .:/app
+      - /app/modules/.loaded  # Don't mount .loaded to avoid conflicts
     depends_on:
       postgres:
         condition: service_healthy
