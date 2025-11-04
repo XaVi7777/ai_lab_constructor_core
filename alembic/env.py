@@ -10,6 +10,20 @@ from alembic import context
 from core.config import settings
 from core.database import Base
 
+# Import models from modules manually for migrations
+# This ensures Alembic can discover all tables
+import sys
+from pathlib import Path
+
+# Add auth module to path and import models
+auth_path = Path(__file__).parent.parent.parent / "ai_lab_auth"
+if auth_path.exists():
+    sys.path.insert(0, str(auth_path))
+    try:
+        import models as auth_models  # noqa: F401
+    except ImportError:
+        pass
+
 # Alembic Config object
 config = context.config
 
@@ -22,10 +36,6 @@ if config.config_file_name is not None:
 
 # Target metadata for autogenerate support
 target_metadata = Base.metadata
-
-# Note: Models from dynamically loaded modules will be imported
-# when modules are loaded. If modules are not loaded yet,
-# you may need to manually import their models here.
 
 
 def run_migrations_offline() -> None:

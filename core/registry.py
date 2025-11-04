@@ -15,6 +15,7 @@ class ModuleInfo:
         version: str,
         router: APIRouter | None = None,
         enabled: bool = True,
+        socket_app: Any | None = None,
     ) -> None:
         """
         Initialize module info.
@@ -24,11 +25,13 @@ class ModuleInfo:
             version: Module version
             router: FastAPI router instance
             enabled: Whether module is enabled
+            socket_app: Socket.IO ASGI app (optional)
         """
         self.name = name
         self.version = version
         self.router = router
         self.enabled = enabled
+        self.socket_app = socket_app
         self.metadata: dict[str, Any] = {}
 
     def __repr__(self) -> str:

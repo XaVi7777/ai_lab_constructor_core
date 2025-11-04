@@ -26,8 +26,11 @@ async def lifespan(app: FastAPI):
     # Startup
     logger.info(f"Starting {settings.APP_NAME} in {settings.APP_ENV} mode")
 
-    # Load and register modules
+    # Load modules
     load_modules()
+
+    # Register module routers dynamically (AFTER loading modules)
+    register_routers(app)
 
     yield
 
@@ -87,9 +90,6 @@ def create_app() -> FastAPI:
             ],
         }
 
-    # Register module routers dynamically
-    register_routers(app)
-
     return app
 
 
@@ -106,7 +106,7 @@ def load_modules() -> None:
 
 def register_routers(app: FastAPI) -> None:
     """
-    Register all module routers dynamically.
+    Register all module routers and Socket.IO apps dynamically.
 
     Args:
         app: FastAPI application instance
@@ -117,7 +117,11 @@ def register_routers(app: FastAPI) -> None:
         logger.warning("No enabled modules found")
         return
 
+    router_count = 0
+    socket_count = 0
+
     for module in enabled_modules:
+        # Register FastAPI router
         if module.router:
             app.include_router(
                 module.router,
@@ -125,7 +129,18 @@ def register_routers(app: FastAPI) -> None:
                 tags=[module.name.replace("_", " ").title()],
             )
             logger.info(f"Registered router for module: {module.name}")
-        else:
-            logger.warning(f"Module {module.name} has no router")
+            router_count += 1
 
-    logger.success(f"Registered {len(enabled_modules)} module routers")
+        # Mount Socket.IO app if present
+        if module.socket_app:
+            websocket_path = f"/ws/{module.name}"
+            app.mount(websocket_path, module.socket_app)
+            logger.info(f"Mounted Socket.IO app for module: {module.name} at {websocket_path}")
+            socket_count += 1
+
+        if not module.router and not module.socket_app:
+            logger.warning(f"Module {module.name} has no router or socket app")
+
+    logger.success(
+        f"Registered {router_count} module routers and {socket_count} Socket.IO apps"
+    )

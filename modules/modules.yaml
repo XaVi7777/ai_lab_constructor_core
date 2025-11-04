@@ -2,29 +2,16 @@
 # Each module can be loaded from a Git repository or local path
 
 modules:
-  # Example: Auth module from Git repository
+  # Authentication module (Development - local path)
   - name: auth
-    repository: "https://github.com/your-org/ai-lab-auth.git"
-    branch: "main"
+    local_path: "/Users/iskursakov/Documents/projects/ai_lab_constructor/back_end/ai_lab_auth"
     version: "1.0.0"
     enabled: true
 
-  # Example: AI Chat module from Git repository
-  - name: ai_chat
-    repository: "https://github.com/your-org/ai-lab-ai-chat.git"
-    branch: "main"
+  # Onboarding bot module (Development - local path)
+  - name: onboarding_bot
+    local_path: "/Users/iskursakov/Documents/projects/ai_lab_constructor/back_end/ai_lab_onboarding_bot"
     version: "1.0.0"
-    enabled: true
+    enabled: true  # Enable this for local development
 
-  # Example: Users module from local path (for development)
-  # - name: users
-  #   local_path: "../ai-lab-users"
-  #   version: "1.0.0"
-  #   enabled: true
 
-  # Example: Disabled module
-  # - name: billing
-  #   repository: "https://github.com/your-org/ai-lab-billing.git"
-  #   branch: "main"
-  #   version: "1.0.0"
-  #   enabled: false

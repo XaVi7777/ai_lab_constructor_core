@@ -40,6 +40,15 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str | None = None
     ANTHROPIC_API_KEY: str | None = None
 
+    # Onboarding Bot Settings
+    ONBOARDING_BOT_NAME: str = "AI Assistant"
+    ONBOARDING_BOT_AVATAR_URL: str = "https://api.dicebear.com/7.x/bottts/svg?seed=onboarding"
+    ONBOARDING_BOT_WEBSOCKET_PATH: str = "/ws/onboarding"
+    ONBOARDING_SESSION_TTL: int = 3600  # Session timeout in seconds (1 hour)
+    ONBOARDING_GPT_MODEL: str = "gpt-4o-mini"
+    ONBOARDING_GPT_TEMPERATURE: float = 0.7
+    ONBOARDING_GPT_MAX_TOKENS: int = 500
+
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=True,
