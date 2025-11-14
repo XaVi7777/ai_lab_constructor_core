@@ -24,6 +24,12 @@ if auth_path.exists():
     except ImportError:
         pass
 
+# Import storage_service models
+try:
+    from modules.storage_service import models as storage_models  # noqa: F401
+except ImportError:
+    pass
+
 # Alembic Config object
 config = context.config
 

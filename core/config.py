@@ -49,6 +49,20 @@ class Settings(BaseSettings):
     ONBOARDING_GPT_TEMPERATURE: float = 0.7
     ONBOARDING_GPT_MAX_TOKENS: int = 500
 
+    # Storage Service Settings
+    STORAGE_MODE: str = Field(default="local", pattern="^(local|s3)$")  # local, s3
+    STORAGE_LOCAL_PATH: str = "./storage"  # Path for local storage
+    STORAGE_MAX_FILE_SIZE: int = 10 * 1024 * 1024  # 10MB default
+    
+    # S3 Settings (Yandex Object Storage compatible)
+    S3_ENDPOINT_URL: str | None = None  # e.g., https://storage.yandexcloud.net
+    S3_ACCESS_KEY_ID: str | None = None
+    S3_SECRET_ACCESS_KEY: str | None = None
+    S3_BUCKET_NAME: str | None = None
+    S3_REGION: str = "ru-central1"  # Yandex Cloud region
+    S3_PUBLIC_URL: str | None = None  # CDN URL for public files
+    S3_PRESIGNED_URL_EXPIRATION: int = 3600  # Expiration time for presigned URLs (1 hour)
+
     model_config = SettingsConfigDict(
         env_file=".env",
         case_sensitive=True,
