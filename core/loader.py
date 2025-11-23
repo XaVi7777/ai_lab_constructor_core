@@ -263,6 +263,17 @@ class ModuleLoader:
                 "onboarding_gpt_model": settings.ONBOARDING_GPT_MODEL,
                 "onboarding_gpt_temperature": settings.ONBOARDING_GPT_TEMPERATURE,
                 "onboarding_gpt_max_tokens": settings.ONBOARDING_GPT_MAX_TOKENS,
+                # Storage Service
+                "storage_mode": settings.STORAGE_MODE,
+                "storage_local_path": settings.STORAGE_LOCAL_PATH,
+                "storage_max_file_size": settings.STORAGE_MAX_FILE_SIZE,
+                "s3_endpoint_url": settings.S3_ENDPOINT_URL,
+                "s3_access_key_id": settings.S3_ACCESS_KEY_ID,
+                "s3_secret_access_key": settings.S3_SECRET_ACCESS_KEY,
+                "s3_bucket_name": settings.S3_BUCKET_NAME,
+                "s3_region": settings.S3_REGION,
+                "s3_public_url": settings.S3_PUBLIC_URL,
+                "s3_presigned_url_expiration": settings.S3_PRESIGNED_URL_EXPIRATION,
             },
         }
 

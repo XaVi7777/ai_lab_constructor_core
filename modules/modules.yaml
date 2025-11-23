@@ -14,4 +14,10 @@ modules:
     version: "1.0.0"
     enabled: true  # Enable this for local development
 
+  # Storage service module (Built-in)
+  - name: storage_service
+    local_path: "modules/storage_service"
+    version: "1.0.0"
+    enabled: true
+
 
