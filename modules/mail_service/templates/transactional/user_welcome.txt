@@ -1,0 +1,4 @@
+Welcome, {{ first_name | default("there") }}!
+Your account is ready. Visit {{ action_url }} to get started today.
+
+
