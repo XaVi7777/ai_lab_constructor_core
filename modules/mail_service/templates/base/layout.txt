@@ -1,0 +1,8 @@
+{{ "-" * 60 }}
+{{ subject | default("Mail Service") }}
+{{ "-" * 60 }}
+{% block body %}{% endblock %}
+
+Sent via mail_service at {{ now().strftime("%Y-%m-%d %H:%M %Z") }}
+
+
